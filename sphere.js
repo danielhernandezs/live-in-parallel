@@ -70,7 +70,8 @@ function fadeOverlap(mask, index, points, front, back, strength) {
 
 // The nearer camera stays on top as a single rectangle. At equal distances
 // the blend reaches the middle of the overlap before the order reverses.
-function stackCameras(stage, slots, width, span) {
+// On phones the neighbours stay blended even when the view is at rest.
+function stackCameras(stage, slots, width, span, blended) {
   const layers = slots.slice().sort((a,b) => b.distance - a.distance);
   for (const [i, front] of layers.entries()) {
     const style = front.tile.style;
@@ -81,7 +82,7 @@ function stackCameras(stage, slots, width, span) {
       const back = layers[j];
       if (!back.opacity || Math.abs(front.u-back.u) > 1.6 || Math.abs(front.v-back.v) > 1.6) continue;
       const spacing = (front.px-back.px)**2 + (front.py-back.py)**2;
-      const t = (back.distance - front.distance) / (spacing * span);
+      const t = blended ? 0 : (back.distance - front.distance) / (spacing * span);
       if (t >= 1) continue;
       const outline = overlapOutline(front, back, width);
       if (!outline) continue;
@@ -101,12 +102,16 @@ function stackCameras(stage, slots, width, span) {
 function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPosition) {
   const ring = [0, 7, 9, 6, 1, 4, 5, 2, 8, 10, 3];
   const staggered = cameras.length === ring.length;
-  const period = staggered ? cameras.length : 3;
+  // Five cameras on a phone form one loop: a column in portrait, a row in
+  // landscape. Its seam stays outside the screen.
+  const loop = cameras.length === 5;
+  const single = staggered || loop;
+  const period = single ? cameras.length : 3;
   const wrap = n => n - period * Math.round(n / period);
   const slots = cameras.map(({ tile }, i) => ({
     tile,
-    x: staggered ? wrap(ring.indexOf(i)) : i % 3 - 1,
-    y: staggered ? 0 : wrap(Math.floor(i / 3))
+    x: staggered ? wrap(ring.indexOf(i)) : loop ? wrap(i) : i % 3 - 1,
+    y: single ? 0 : wrap(Math.floor(i / 3))
   }));
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp01 = n => Math.min(1, Math.max(0, n));
@@ -137,6 +142,20 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
     [2.400,     .397, .359, .332, .333,    .335, .355, .327, .346,   7, 29, 41, 33],
     [2.800,     .375, .360, .320, .339,    .330, .370, .326, .360,   7, 26, 47, 41]
   ];
+  // The centre camera sits over larger neighbours that bleed off the screen,
+  // so five videos cover a phone as one overlapping collage.
+  function loopFraming(ratio) {
+    if (ratio >= 1) return [ratio, .66, .84, .84, .84, .47, .3, .47, .3, 0, 12, 10, 10];
+    const step = .43 * ratio;
+    return [ratio, .98, 1.3, 1.3, 1.3, .3, step, .3, step, 0, 0, 12, 12];
+  }
+  // Neighbours stay close to the centre while the seam, halfway between the
+  // second camera on each side, is pushed past the edge of the screen.
+  function spread(n) {
+    const size = layout[3] * .5625 * width / height;
+    const near = layout[6], seam = Math.max(2.5 * near, .46 + size / 2);
+    return n * (near + (seam / 2.5 - near) * (Math.abs(n) - 1) / 1.5);
+  }
   const zoomInput = document.getElementById("zoom");
   const zoomValue = document.getElementById("magnification");
   const minus = document.getElementById("zoomOut"), plus = document.getElementById("zoomIn");
@@ -156,6 +175,10 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
   // Three views across the center and four on each staggered outer row.
   // Wrap using the nearest row so each player stays mounted exactly once.
   function relative(x, y) {
+    if (loop) {
+      const u = wrap(x);
+      return { u, v: y, opacity: clamp01((2.5 - Math.abs(u)) / .16) };
+    }
     if (!staggered) {
       const u = wrap(x), v = wrap(y);
       return { u, v, opacity: clamp01((1.5 - Math.max(Math.abs(u), Math.abs(v))) / .16) };
@@ -190,13 +213,13 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
     height = stage.clientHeight;
     if (!width || !height) return;
     const ratio = width / height;
-    verticalOrbit = staggered && ratio < 1;
+    verticalOrbit = single && ratio < 1;
     const framing = verticalOrbit ? tallFraming : squareFraming;
     const i = framing.findLastIndex(row => row[0] <= ratio);
     const index = Math.max(0, Math.min(i, framing.length - 2));
     const start = framing[index], end = framing[index + 1];
     const fraction = clamp01((ratio - start[0]) / (end[0] - start[0]));
-    layout = start.map((value, j) => lerp(value, end[j], fraction));
+    layout = loop ? loopFraming(ratio) : start.map((value, j) => lerp(value, end[j], fraction));
     if (staggered && !verticalOrbit) {
       // Overlap the outer edges more on tall viewports, where a
       // landscape camera otherwise leaves open bands between rows.
@@ -253,13 +276,15 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
       // The side planes curve towards the viewer. A camera truck moves
       // these closer planes faster, while the lens changes the whole field.
       const depth = 1 - .075 * (a*a + b*b);
-      const x = u * width * lerp(sx, cx, b);
-      const y = v * height * lerp(py, cy, a);
+      // A zigzag keeps the five-camera column from looking like a list.
+      const sway = loop && verticalOrbit ? .11 * width * Math.sin(v * Math.PI * 2 / 3) : 0;
+      const x = u * width * lerp(sx, cx, b) + sway;
+      const y = height * (loop && verticalOrbit ? spread(v) : v * lerp(py, cy, a));
       const tx = width * panX / depth, ty = height * panY / depth;
       const size = width * face(center, side, pole, diagonal, a, b);
-      const tiltY = -u * lerp(turn, 22, b);
-      const tiltX = v * lerp(tilt, cornerTilt, a);
-      const bank = -u * v * roll;
+      const tiltY = -(loop ? Math.sign(u) * a : u) * lerp(turn, loop ? 0 : 22, b);
+      const tiltX = (loop ? Math.sign(v) * b : v) * lerp(tilt, cornerTilt, a);
+      const bank = loop && verticalOrbit ? 5 * Math.sin(v * Math.PI * 2 / 3) : -u * v * roll;
       slot.px = (x + tx) / width;
       slot.py = (y + ty) / height;
       slot.u = u;
@@ -281,7 +306,7 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
         best = distance;
       }
     }
-    stackCameras(stage, slots, nativeWidth, animation ? .44 : .14);
+    stackCameras(stage, slots, nativeWidth, animation ? .44 : .14, loop);
     if (retired) return;
     const percent = Math.round(view.zoom * 100);
     if (zoomValue.textContent !== percent + "%" || !zoomInput.style.getPropertyValue("--fill")) {
@@ -350,6 +375,10 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
   }
 
   function move(dx, dy) {
+    if (loop) {
+      onFocus((focused + (verticalOrbit ? dy : dx) + period) % period);
+      return;
+    }
     if (staggered) {
       if (verticalOrbit) [dx, dy] = [dy, dx];
       onFocus(ring[(ring.indexOf(focused) + dx + 4 * dy + period) % period]);
@@ -368,8 +397,8 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
     const t = (s - .65 * (1 - Math.exp(-s / .65))) / 9 % slots.length;
     const theta = Math.PI * 2 * t / period;
     const bend = (1 + 2 / Math.sqrt(3) * Math.sin(theta - 2 * Math.PI / 3)) / 3;
-    const horizontal = staggered ? t : 2 * t / 3 + bend;
-    const vertical = staggered ? .16 * Math.sin(theta * 2) : t - horizontal;
+    const horizontal = single ? t : 2 * t / 3 + bend;
+    const vertical = single ? (loop ? .08 : .16) * Math.sin(theta * 2) : t - horizontal;
     const ramp = clamp01(s / 3.5);
     const blend = ramp * ramp * (3 - 2 * ramp);
     const { origin, from, offset } = tour;
@@ -381,8 +410,8 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
     };
     // Ease forward as a column or row wraps behind the viewer.
     const seam = 1 - (Math.cos(view.yaw * Math.PI) * Math.cos(view.pitch * Math.PI)) ** 2;
-    lean = lerp(tour.lean, 3 * Math.sin(theta) + 1.5 * Math.sin(staggered ? theta * 2 : theta / 3), blend);
-    const approach = staggered ? lerp(.24, .40, clamp01(1.6 - width / height)) : .14;
+    lean = lerp(tour.lean, 3 * Math.sin(theta) + 1.5 * Math.sin(single ? theta * 2 : theta / 3), blend);
+    const approach = loop ? .05 : staggered ? lerp(.24, .40, clamp01(1.6 - width / height)) : .14;
     push = lerp(tour.push, .035 + approach * seam, blend);
     draw();
     adoptNearest();
@@ -536,7 +565,7 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
     } else {
       const hor = dx / (width * layout[5] * from.zoom), vert = dy / (height * layout[6] * from.zoom);
       view = { ...from, yaw: wrap(from.yaw - (verticalOrbit ? vert : hor)),
-        pitch: from.pitch - (verticalOrbit ? hor : vert) };
+        pitch: from.pitch - (loop ? 0 : verticalOrbit ? hor : vert) };
     }
     zoomTarget = view.zoom;
     draw();
@@ -569,7 +598,7 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
       if (tour) setMode("orbit");
       const dx = (e.deltaX || e.deltaY) * unit;
       const step = dx / (width * layout[5] * view.zoom);
-      view = verticalOrbit ? { ...view, pitch: view.pitch + step } : { ...view, yaw: wrap(view.yaw + step) };
+      view = verticalOrbit && !loop ? { ...view, pitch: view.pitch + step } : { ...view, yaw: wrap(view.yaw + step) };
     } else {
       const delta = -e.deltaY * unit * (e.ctrlKey ? .01 : .0016);
       view = frameAt(view, view.zoom * Math.exp(delta), tour ? undefined : anchorAt(e.clientX, e.clientY));
@@ -607,9 +636,9 @@ function createSphere(stage, cameras, onFocus, onActivate, canFeature, onPositio
     introPose(offset) {
       const step = verticalOrbit ? -offset : offset;
       view.yaw = slots[focused].x + step;
-      view.pitch = slots[focused].y - step;
+      view.pitch = slots[focused].y - (loop ? 0 : step);
       // Cover the outer seams while both rows wrap at the half-step.
-      const portrait = staggered ? 0 : clamp01((1.1 - width / height) / .64);
+      const portrait = single ? 0 : clamp01((1.1 - width / height) / .64);
       push = (.31 + .38 * portrait) * Math.sin(Math.PI * offset) ** 2;
       draw();
     },

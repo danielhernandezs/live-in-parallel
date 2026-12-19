@@ -9,6 +9,9 @@ let song, concert, recordings, duration, sessionKey, cameraCount, fileRange, sph
 const cams = [];
 const $ = id => document.getElementById(id);
 const mainView = document.querySelector("main");
+// Screen size, not window size: rotating a phone keeps the same cameras and
+// a narrow window on a computer still shows all of them.
+const phone = Math.min(screen.width, screen.height) <= 540;
 const openedAsFile = location.protocol === "file:";
 const icon = name => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -63,6 +66,8 @@ function setupConcert(key, switching = false) {
   song = key;
   concert = concerts[key];
   ({ recordings, duration, storage: sessionKey } = concert);
+  const opening = recordings[concert.first][0];
+  if (phone) recordings = concert.phone.map(id => recordings.find(r => r[0] === id));
   cameraCount = recordings.length;
   fileRange = "01–" + String(cameraCount).padStart(2, "0");
   document.title = concert.title + " · " + concert.artist + " in " + concert.city + " — Parallel";
@@ -95,7 +100,7 @@ function setupConcert(key, switching = false) {
   cams.forEach(build);
   sphere = createSphere($("stage"), cams, select, activate,
     c => !started || (!c.error && !c.blocked && covered(c)), stereo.position);
-  select(concert.first, !switching);
+  select(recordings.findIndex(r => r[0] === opening), !switching);
   preset("center");
   jump(0);
 }

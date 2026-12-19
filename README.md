@@ -61,6 +61,8 @@ When you finish dragging, the view stays where you left it. The camera closest t
 
 Each concert starts in **Auto**. In **Sphere**, the tour starts when the cameras begin playing. Select **Auto** or press **A** to stop or restart the tour. Pausing and resuming keeps your chosen mode. Replaying a finished concert in **Sphere** turns **Auto** back on.
 
+On phones each concert loads five chosen cameras instead of all of them, listed in `phone` in `concerts.js`. They overlap and blend into one column in portrait and one row in landscape.
+
 The tour spends about nine seconds on each view. During **My Hero** all eleven positions stay in the tour through the last chord. With the **Center** mix, the sound follows the nearest available camera. You can still zoom during the tour. Drag the Sphere, choose another camera or switch to **Grid** to take manual control.
 
 ### Grid and full screen

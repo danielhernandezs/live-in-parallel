@@ -2,6 +2,8 @@
 
 // Each row has a YouTube ID, credit, camera label, start offset in seconds,
 // source duration, extra microphone correction in ms and optional poster size.
+// Phones load only the five cameras in "phone", in the order they orbit.
+// Camera 01 stays first because every other camera follows its clock.
 const concerts = {
   "my-hero": {
     artist: "Foo Fighters", title: "My Hero", venue: "Wembley Stadium", city: "London",
@@ -9,6 +11,8 @@ const concerts = {
     // The original upload is a landscape shot encoded on its side.
     sideways: "ZYHO6F3acVA",
     portrait: "6_unAg-ZsCY",
+    // None of these has a cut, so a phone runs exactly five players.
+    phone: ["P2KnD7sfpoA", "f0lLel8Kh9o", "UgDrDTSkJEo", "wsBsGL0HurI", "ZYHO6F3acVA"],
     recordings: [
       // The audio alignment is already included in each starting time.
       ["P2KnD7sfpoA", "MTV", "Shane Hawkins · 2022", 67.85, 377.381, 0],
@@ -37,6 +41,7 @@ const concerts = {
   creep: {
     artist: "Radiohead", title: "Creep", venue: "Parque Simón Bolívar", city: "Bogotá",
     date: "Apr 25, 2018", duration: 264, first: 1, storage: "paralelo-bogota-2018-v1",
+    phone: ["6APGEcz7ixA", "PKwDbUYuA8c", "lK3vQPDmFA8", "SvMahoC2DwU", "-4mBFDvRacw"],
     recordings: [
       ["6APGEcz7ixA", "Erika Zúñiga", "Thom close-up", 29.53, 308.8, 0],
       ["-4mBFDvRacw", "Luis Eduardo Manrique Rivas", "Thom and Jonny", 4.27, 282.16, 30],
@@ -52,6 +57,7 @@ const concerts = {
   "dont-look-back-in-anger": {
     artist: "Oasis", title: "Don’t Look Back in Anger", venue: "Principality Stadium", city: "Cardiff",
     date: "Jul 4, 2025", duration: 280, first: 3, storage: "parallel-cardiff-2025-v1",
+    phone: ["MEVq0XXEwQI", "B8_2IW6ZZH4", "J2To_X_eDkQ", "m4r8gc0FqUo", "sC28vSdyfH0"],
     // Keep the first piano notes. Channel 08 begins partway into the intro.
     recordings: [
       ["MEVq0XXEwQI", "rocknpics", "Stadium wide", 25, 309.441, 0],
