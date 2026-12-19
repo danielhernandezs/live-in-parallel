@@ -6,8 +6,13 @@
 // for a clip that starts later in the song. level = vocal volume from 0 to 1.
 const creator = {
   name: "Daniel Hernandez",
-  roles: ["Creative", "Marketer", "Product Designer", "AI - Humans Bridgebuilder", "Frustrated Musician"],
+  roles: ["Creative", "Marketer", "Product Designer", "AI - Humans Bridgebuilder", "Musician"],
   url: "",
+  links: [
+    { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/daniel-hernandezs/" },
+    { label: "GitHub", icon: "github", url: "https://github.com/danielhernandezs" },
+    { label: "Email", icon: "mail", url: "mailto:daniel.hdz@me.com" }
+  ],
   performances: {
     "my-hero": { src: "", offset: 0, level: .85 },
     "creep": { src: "", offset: 0, level: .85 },

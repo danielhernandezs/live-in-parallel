@@ -20,23 +20,56 @@
     radial-gradient(ellipse 56% 60%, #05070aa6, #0204073d);
 }
 #headline { position: relative; display: grid; justify-items: center; text-shadow: 0 3px 25px #0005 }
-#welcomeArtist {
-  font-weight: 550; font-size: clamp(11px,1.02vw,16px); text-transform: uppercase;
-  letter-spacing: .24em; padding-left: .24em;
+#siteTitle {
+  font-size: clamp(54px,min(9vw,15dvh),156px); line-height: .98; white-space: nowrap;
+  font-weight: 570; letter-spacing: -.058em; margin-right: .06em;
 }
-#welcomeTitle {
-  font-size: clamp(62px,min(10vw,16dvh),172px); line-height: .98;
-  font-weight: 570; letter-spacing: -.058em; margin: .1em .06em .17em 0;
+/* The large title already carries the name. */
+main.welcome:not(:has(#about:not([hidden]))) .brand,
+main.welcome:has(#about:not([hidden])) #byline, main:not(.welcome) #byline span { display: none }
+#byline { display: grid; justify-items: start; gap: 3px; font-size: 13px; line-height: 1.35; text-align: left; position: relative }
+#byline::after { content: ""; position: absolute; inset: -7px -10px }
+#byline strong, #byline span { transition: color .2s }
+#byline:hover span, main:has(#contact:popover-open) #byline span { color: white }
+/* Keyboard focus underlines the name instead of boxing it. */
+#byline:focus-visible { outline: 0 }
+#byline:focus-visible strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px }
+main:not(.welcome) #byline { font-size: 12px; line-height: 1.25; color: #c8cdd2 }
+main:not(.welcome) #byline strong { font-weight: 450 }
+main:not(.welcome) #byline::after { inset: -3px -8px -8px }
+.masthead { display: grid; justify-items: start; gap: 3px }
+#contact {
+  position: fixed; inset: calc(var(--rim) + env(safe-area-inset-top)) auto auto calc(var(--inset) - 12px);
+  margin: 0; padding: 0; border: 0; color: #d3d8db; background: none; overflow: visible;
 }
-#welcomeTitle.long { max-width: 10em; font-size: clamp(46px,min(7vw,11dvh),120px); text-wrap: balance }
-#welcomeConcert { font-size: clamp(12px,1vw,16px); color: #eceff2; white-space: pre-wrap }
+#contact:popover-open { display: flex; animation: reveal-songs .2s var(--ease) }
+#contact a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: color .2s }
+#contact a:hover { color: white }
+#contact a:focus-visible { outline-offset: -6px }
+#contact svg { width: 20px; height: 20px }
+#byline strong { font-weight: 570 }
+#byline span { color: #b4bac0; font-size: 12px }
 #join {
-  display: flex; gap: 12px; margin-top: clamp(23px,4.5dvh,56px); min-height: 50px; padding: 0 25px;
+  display: flex; gap: 12px; margin-top: clamp(24px,5dvh,58px); min-height: 50px; padding: 0 25px;
   border-radius: 32px; background: #f7f8fa; color: #07090b; font-size: 14px; font-weight: 570;
   box-shadow: 0 3px 20px #0002; transition: transform .25s var(--ease), background .2s;
 }
 #join:hover { transform: scale(1.045); background: white }
 #join svg { width: 17px; height: 17px }
+#join.loading, #join.loading:hover {
+  background: linear-gradient(90deg, #f7f8fa var(--ready), #b4bac2 0) #f7f8fa;
+}
+#join.loading svg { display: none }
+#join.loading::before {
+  content: ""; width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid #07090b40; border-top-color: #07090b; animation: spin .82s linear infinite;
+}
+#story { margin-top: clamp(20px,4dvh,44px); width: max-content; max-width: min(900px,86vw) }
+#views { font-size: clamp(19px,2vw,32px); line-height: 1.35; font-weight: 400; letter-spacing: -.01em; text-wrap: balance }
+/* Break between sentences, never inside one. */
+#views span, #thanks span { display: inline-block; white-space: nowrap }
+#views span + span { margin-left: .18em }
+#thanks { margin: clamp(14px,2.2dvh,24px) auto 0; max-width: 27em; font-size: clamp(14px,1.1vw,17px); line-height: 1.55; color: #bcc2c8; text-wrap: balance }
 #playTips { margin-top: 17px; display: flex; justify-content: center; align-items: center; gap: 14px }
 #playTips #turnTip { display: none }
 #preload {
@@ -77,7 +110,7 @@ main.welcome:has(#about:not([hidden])) #arrival {
   align-content: end; padding-bottom: calc(var(--bottom) + 5dvh);
   background: linear-gradient(#030407bf, transparent 23%, transparent 65%, #030407e6);
 }
-main.welcome:has(#about:not([hidden])) :is(#welcomeArtist,#welcomeTitle,#welcomeConcert,#lineup) {
+main.welcome:has(#about:not([hidden])) :is(#siteTitle,#story,#lineup) {
   display: none;
 }
 #about {
@@ -85,6 +118,9 @@ main.welcome:has(#about:not([hidden])) :is(#welcomeArtist,#welcomeTitle,#welcome
   color: white; text-align: left;
 }
 .overview #about { bottom: 50px }
+/* Before the concert starts, only the credits inside the stage take clicks. */
+.welcome #stage, main.welcome:has(#about:not([hidden])) #arrival { pointer-events: none }
+main.welcome:has(#about:not([hidden])) #join { pointer-events: auto }
 #about a, #about button { pointer-events: auto }
 main:not(.overview) .cam:not(.main) #about { filter: saturate(.85) brightness(.86) }
 #extraAngle {
@@ -112,11 +148,18 @@ main:not(.overview) .cam:not(.main) #about { filter: saturate(.85) brightness(.8
   left: 5%; right: 5%; bottom: 8%; font-size: clamp(11px,2.22cqw,19px);
   line-height: 1.45; color: #e2e5e9; text-wrap: balance;
 }
-#signature strong, #signature a {
+#signature > strong, #signature > a {
   display: flex; width: fit-content; margin: 0 0 .24em -.04em; color: white;
   font-size: 6.8cqw; line-height: 1.06; font-weight: 570; letter-spacing: -.043em;
 }
-#signature a svg { width: .56em; height: .56em }
+#signature > a svg { width: .56em; height: .56em }
+#signature .links { display: flex; gap: 4px; margin: .4em 0 0 -8px }
+#signature .links a {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  color: #e2e5e9; transition: color .2s, transform .2s var(--ease);
+}
+#signature .links a:hover { color: white; transform: scale(1.12) }
+#signature .links svg { width: 20px; height: 20px }
 /* A separator at the start of a wrapped line falls outside the text box. */
 #signature .roles { overflow: clip }
 #signature span { position: relative; display: inline-block; white-space: nowrap }
@@ -156,17 +199,19 @@ main:not(.overview) .cam:not(.main) #about { filter: saturate(.85) brightness(.8
   #songVenue { display: none }
 }
 @media (max-width: 800px) {
-  main:not(.welcome) .brand { font-size: 0; gap: 0 }
+  main:not(.welcome) .brand { font-size: 13px; width: 5em; white-space: normal }
   .tools { gap: 8px }
-  main:has(#welcomeTitle.long) #songArtist { display: none }
+  main:has(#songTitle.long) #songArtist { display: none }
 }
 @media (max-width: 680px) and (orientation:portrait) {
   #preload { font-size: 10px; top: calc(max(76px,11dvh) + env(safe-area-inset-top)) }
   #playTips #turnTip { display: flex }
   #playTips span { font-size: 11px; gap: 6px }
-  #welcomeTitle { font-size: clamp(56px,16vw,86px) }
-  #welcomeTitle.long { font-size: clamp(39px,11vw,66px) }
-  #welcomeConcert { font-size: 11px; white-space: normal }
+  #siteTitle { font-size: clamp(58px,19vw,104px); line-height: .9; white-space: normal; max-width: 4.6em }
+  #byline span { max-width: 13em }
+  #views span + span { margin-left: 0 }
+  #thanks { font-size: 13px }
+  #thanks span { white-space: normal; text-wrap: balance }
   #lineup { bottom: calc(var(--bottom) + 3dvh); gap: 0; grid-template-columns: 1fr; width: 88% }
   #lineup > * { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 13px 0 }
   #lineup > * > span:last-child { display: flex; gap: 6px; justify-content: space-between; align-items: baseline }
@@ -181,12 +226,13 @@ main:not(.overview) .cam:not(.main) #about { filter: saturate(.85) brightness(.8
   #join { min-height: 40px; margin-top: 18px }
   #playTips { margin-top: 12px }
   #arrival { padding-top: 99px; padding-bottom: calc(142px + var(--bottom)) }
-  #welcomeTitle.long { font-size: 9.6vw }
+  #siteTitle { font-size: min(16vw,10dvh) }
+  #story { margin-top: 18px }
+  #thanks { margin-top: 12px }
 }
 @media (max-height: 610px) and (orientation: landscape) {
   #arrival { padding-block: calc(44px + env(safe-area-inset-top)) calc(76px + var(--bottom)) }
-  #welcomeTitle { font-size: min(11vw,16dvh) }
-  #welcomeTitle.long { font-size: min(6vw,10.8dvh); max-width: 16em }
+  #siteTitle { font-size: min(10vw,14dvh) }
   #lineup { bottom: calc(3dvh + var(--bottom)); width: min(840px,90vw) }
   #lineup > * { padding-top: 9px; gap: 6px }
   #lineup strong { font-size: clamp(11px,1.95vw,15px) }
@@ -194,7 +240,11 @@ main:not(.overview) .cam:not(.main) #about { filter: saturate(.85) brightness(.8
   #join { min-height: clamp(34px,10.5dvh,46px); margin-top: 4dvh; font-size: 13px }
   #playTips { margin-top: 2.6dvh }
   #playTips span { font-size: 11px }
-  #welcomeConcert { font-size: 11px }
+  #story { margin-top: 3.4dvh }
+  #views { font-size: 17px }
+  #thanks { margin-top: 1.6dvh; max-width: none; font-size: 13px }
+  #byline { font-size: 12px; gap: 0 }
+  #byline span { font-size: 11px }
 }
 @media (max-height: 380px) and (orientation: landscape) {
   #lineup .songNumber { display: none }
@@ -205,4 +255,8 @@ main:not(.overview) .cam:not(.main) #about { filter: saturate(.85) brightness(.8
 @media (max-width: 700px) and (orientation: landscape) {
   #mixToggle { font-size: 0; padding-inline: 7px; gap: 0 }
   #songArtist { display: none }
+}
+
+@media (max-width: 800px) and (max-height: 610px) and (orientation: landscape) {
+  main:not(.welcome) .brand { width: auto; white-space: nowrap }
 }

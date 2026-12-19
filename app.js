@@ -26,7 +26,7 @@ for (const [key, show] of Object.entries(concerts)) {
   choice.href = link.href;
   choice.dataset.song = key;
   choice.innerHTML = `<span class="songNumber">${String($("lineup").children.length + 1).padStart(2,"0")}</span>
-    <span><strong>${show.title}</strong><small>${show.artist}</small></span>`;
+    <span><strong>${show.title}</strong><small>${show.artist} · ${show.city}, ${show.date.slice(-4)}</small></span>`;
   $("lineup").append(choice);
   choice.onclick = e => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || openedAsFile || started) return;
@@ -54,6 +54,7 @@ let stadiumGain = 1;
 let time = 0, lastTick = 0, apiReady = false;
 let preparing = false, deadline = 0, reference = null, lastDisplay = 0;
 let awaitingClock = false, launchedAt = 0, holding = false;
+let eager = false, mixBy = 0;
 const PLAYING = 1, PAUSED = 2, BUFFERING = 3;
 let noticeTimer;
 function setupConcert(key, switching = false) {
@@ -74,10 +75,7 @@ function setupConcert(key, switching = false) {
   $("position").max = duration;
   $("total").textContent = clock(duration);
   $("fileRange").textContent = fileRange;
-  $("welcomeArtist").textContent = concert.artist;
-  $("welcomeTitle").textContent = concert.title;
-  $("welcomeTitle").classList.toggle("long", concert.title.length > 14);
-  $("welcomeConcert").textContent = [concert.venue, concert.city, concert.date].join("  ·  ");
+  $("songTitle").classList.toggle("long", concert.title.length > 14);
   for (const el of document.querySelectorAll("[data-song]")) {
     if (el.dataset.song === key) el.setAttribute("aria-current", "page");
     else el.removeAttribute("aria-current");
@@ -149,11 +147,8 @@ function switchIntro(key) {
     const ms = 760;
     const dy = buttonY - $("join").getBoundingClientRect().top;
     for (const el of $("headline").children) {
-      const control = el.id === "join" || el.id === "playTips";
-      const from = control ? { translate: "0 " + dy + "px" }
-        : { translate: (-direction * 18) + "px " + (direction * 14) + "px", opacity: 0 };
-      animations.push(el.animate([from, { translate: "0 0", opacity: 1 }],
-        { duration: control ? ms : ms * .7, easing: "cubic-bezier(.22,.75,.2,1)" }));
+      animations.push(el.animate([{ translate: "0 " + dy + "px" }, { translate: "0 0" }],
+        { duration: ms, easing: "cubic-bezier(.22,.75,.2,1)" }));
     }
     const start = performance.now();
     function sweep(now) {
@@ -250,8 +245,8 @@ function showCredit(c, [id, author]) {
     const avatar = owner.querySelector("img");
     owner.querySelector("strong").textContent = user;
     owner.title = c.file ? user : name === user ? name : name + " · " + user;
-    if (!c.file && credit?.url) owner.href = credit.url;
-    else owner.removeAttribute("href");
+    if (c.file) owner.removeAttribute("href");
+    else owner.href = "https://www.youtube.com/watch?v=" + id;
     owner.querySelector(".avatar span").textContent = Array.from(c.file ? user : name)[0]?.toUpperCase() || "•";
     const src = c.file ? "" : credit?.avatar || "";
     if (avatar.dataset.src !== src) {
@@ -512,7 +507,7 @@ function mix() {
     const shift = mixMode === "center" || requested(c) ? c.audioMs / 1000 : 0;
     if (c.shift !== shift) {
       c.shift = shift;
-      if (started) align(c);
+      if (started || c.ready) align(c);
     }
     sound(c);
     const level = gain(c);
@@ -528,10 +523,21 @@ function mix() {
   updateMuteButton();
 }
 
+function updateJoin() {
+  if (started) return;
+  const button = $("join"), ready = cams.filter(warmed).length;
+  const loading = !openedAsFile && !apiFailed && ready < cameraCount;
+  const text = loading ? "Loading cameras" : muted ? "Step inside muted" : "Step inside";
+  const label = button.querySelector("span");
+  button.classList.toggle("loading", loading);
+  button.style.setProperty("--ready", ready / cameraCount * 100 + "%");
+  if (label.textContent !== text) label.textContent = text;
+}
+
 function updateMuteButton() {
   const quiet = muted;
   setIcon($("silence"), quiet ? "mute" : "volume", (quiet ? "Unmute" : "Mute") + " mix (M)");
-  if (!started) $("join").querySelector("span").textContent = quiet ? "Play muted" : "Play with sound";
+  updateJoin();
 }
 
 function localTime(c) {
@@ -587,19 +593,20 @@ function display() {
   loading.hidden = !pendingPlay && !syncing;
   if (!loading.hidden) {
     const count = preparing ? cams.filter(c => c.active && c.parked).length : locked;
-    const text = syncing ? "Syncing cameras · " + count + "/" + expected : "Starting concert";
+    const text = syncing ? "Syncing cameras · " + count + "/" + expected : "Starting";
     if (loading.textContent !== text) loading.textContent = text;
   }
   $("launch").hidden = loading.hidden;
   if (!started) {
-    const prepared = cams.filter(c => c.ready || c.file).length;
+    const prepared = cams.filter(c => !c.error && warmed(c)).length;
     const failed = cams.filter(c => c.error || (!c.file && apiFailed)).length;
     const status = pendingPlay ? "Connecting…" :
       failed ? prepared + " ready · " + failed + " unavailable" :
-      prepared === cameraCount ? prepared + " cameras ready" :
+      prepared === cameraCount ? "" :
       "Loading cameras · " + prepared + "/" + cameraCount;
     if ($("preload").textContent !== status) $("preload").textContent = status;
     $("join").disabled = pendingPlay;
+    updateJoin();
   }
 }
 
@@ -609,8 +616,15 @@ function unlock(c) {
   sound(c);
 }
 
+// Before the first play, YouTube players buffer and park behind the poster.
+function warming(c) { return !started && !running && !c.file; }
+function warmed(c) {
+  return c.file || c.error || c.blocked || c.parked ||
+    c.ready && (!covered(c) || performance.now() > c.warmBy);
+}
+
 function park(c) {
-  if (!c.ready || !preparing || c.parked) return;
+  if (!c.ready || !preparing && !warming(c) || c.parked) return;
   c.player.pauseVideo();
   c.player.seekTo(localTime(c), true);
   c.parking = true;
@@ -620,6 +634,9 @@ function park(c) {
 // Warm up each visible player muted. Park on the requested frame before
 // releasing the group. A slow or blocked video may still join afterwards.
 function prepare(c) {
+  const slack = c.parked ? 0.035 : 0.012;
+  c.warmBy = performance.now() + 8000;
+  c.nudgeAt = performance.now() + 700;
   c.parked = c.parking = false;
   c.active = covered(c);
   c.blocked = false;
@@ -628,7 +645,7 @@ function prepare(c) {
   if (!c.ready) return;
   if (!c.active) return c.player.pauseVideo();
   const state = c.player.getPlayerState();
-  if (state === PAUSED && Math.abs(c.player.getCurrentTime() - localTime(c)) < 0.012) {
+  if (state === PAUSED && Math.abs(c.player.getCurrentTime() - localTime(c)) < slack) {
     c.parked = true;
   } else if (state === PAUSED || state === PLAYING) {
     park(c);
@@ -638,8 +655,10 @@ function prepare(c) {
   }
 }
 
-function prepareGroup() {
+// The first start only waits for camera 01. Seeking waits for the group.
+function prepareGroup(first = false) {
   preparing = true;
+  eager = first;
   sphere.pauseAuto(true);
   openingMix = false;
   followCenter(performance.now());
@@ -650,8 +669,7 @@ function prepareGroup() {
   display();
 }
 
-function releaseGroup(now) {
-  const group = cams.filter(c => c.active && !c.error);
+function parkGroup(group, now) {
   for (const c of group) {
     if (!c.ready || c.parked) continue;
     if (c.player.getPlayerState() === PLAYING) {
@@ -660,17 +678,29 @@ function releaseGroup(now) {
       const delta = c.player.getCurrentTime() - localTime(c);
       if (Math.abs(delta) < 0.035) c.parked = true;
       else park(c);
+    } else if (!c.blocked && now > c.nudgeAt && now < c.warmBy &&
+        [-1, 5].includes(c.player.getPlayerState())) {
+      // YouTube's mobile player can drop the first play request. Ask again.
+      c.nudgeAt = now + 700;
+      c.player.playVideo();
     }
   }
+}
+
+function releaseGroup(now) {
+  const group = cams.filter(c => c.active && !c.error);
+  parkGroup(group, now);
   const ready = group.filter(c => c.ready && !c.blocked);
   if (!ready.length && now < deadline) return;
-  if (now < deadline && group.some(c => !c.parked && !c.blocked)) return;
+  const leadReady = eager && group.includes(cams[0]) && cams[0].parked;
+  if (now < deadline && !leadReady && group.some(c => !c.parked && !c.blocked)) return;
   preparing = false;
   if (ready.length) sphere.pauseAuto(false);
   openingMix = mixMode === "center" && solo === -1;
   revealControls();
   reference = ready.includes(cams[0]) ? cams[0] : null;
   launchedAt = lastTick = now;
+  mixBy = now + (eager ? 400 : 1600);
   awaitingClock = true;
   for (const c of ready) {
     c.parking = false;
@@ -686,7 +716,7 @@ function releaseGroup(now) {
 }
 
 function align(c) {
-  if (preparing) return prepare(c);
+  if (preparing || warming(c)) return prepare(c);
   if (!c.ready || c.error) return;
   c.active = covered(c);
   c.blocked = false;
@@ -750,8 +780,8 @@ function mount(c) {
         return;
       }
       c.blocked = false;
-      if (!running || !covered(c)) return target.pauseVideo();
-      if (preparing) {
+      if (!running && !warming(c) || !covered(c)) return target.pauseVideo();
+      if (preparing || warming(c)) {
         c.parked = false;
         park(c);
       } else {
@@ -992,7 +1022,7 @@ $("useLocal").onclick = () => {
   $("mixToggle").click();
 };
 
-// Prepare muted, cued players while the listener chooses a concert.
+// Buffer muted players while the listener chooses a concert.
 // Nothing advances the song clock until a playback control is used.
 function cancelPending() {
   pendingPlay = false;
@@ -1034,10 +1064,14 @@ function toggle() {
       finishIntro?.();
       sphere.startAuto();
     }
-    if (!started) {
+    const first = !started;
+    if (first) {
       started = true;
       mainView.classList.add("started");
       mainView.classList.remove("welcome");
+      if ($("contact").matches(":popover-open")) $("contact").hidePopover();
+      $("byline").removeAttribute("popovertarget");
+      about.labelByline();
       $("stage").inert = false;
       for (const c of cams) c.view.querySelector(".poster")?.remove();
       if (!$("mix").open) $("toggle").focus({preventScroll:true});
@@ -1046,7 +1080,9 @@ function toggle() {
       if (!c.player) mount(c);
       else if (c.error && !c.file) retry(c);
     }
-    prepareGroup();
+    prepareGroup(first);
+    // Launch parked players inside the click that asked for sound.
+    if (first) releaseGroup(performance.now());
   } else {
     sphere.pauseAuto(true);
     preparing = false;
@@ -1171,8 +1207,16 @@ function followMusic(active, now) {
 }
 
 function tick() {
-  if (!running) return;
   const now = performance.now();
+  if (!running) {
+    if (started) return;
+    parkGroup(cams.filter(c => c.active && !c.error && warming(c)), now);
+    if (now - lastDisplay >= 100) {
+      display();
+      lastDisplay = now;
+    }
+    return;
+  }
   if (preparing) {
     releaseGroup(now);
   } else {
@@ -1208,7 +1252,7 @@ function tick() {
     }
     // Give the other microphones time to lock before opening the mix.
     // Otherwise the reference briefly plays at full lead level on its own.
-    if (openingMix && (mixMode !== "center" || now - launchedAt >= 1600 ||
+    if (openingMix && (mixMode !== "center" || now >= mixBy ||
         cams.every(c => !c.active || c.error || c.blocked || c.locked))) {
       openingMix = false;
       cams.forEach(sound);

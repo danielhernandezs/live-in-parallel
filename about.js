@@ -12,6 +12,19 @@ function createAbout() {
   let failed = false, blocked = false, trying = false;
   let mic, audio, levelsAt = 0, lastGain = -1;
   let epoch = 0, unseekableSince = 0;
+  let introOpen = false;
+
+  // The stage is inert before the first play. Open it for the credit links
+  // while keeping the cameras themselves out of the tab order.
+  function openIntro(show) {
+    if (introOpen === show) return;
+    introOpen = show;
+    $("stage").inert = !show && !started;
+    for (const c of cams) {
+      c.tile.tabIndex = show || overview ? -1 : 0;
+      c.tile.querySelector(".bar").inert = show;
+    }
+  }
   function setConcert() {
     config = creator.performances[song] || {};
     if (preview) URL.revokeObjectURL(preview);
@@ -39,6 +52,23 @@ function createAbout() {
       line.textContent = role;
       roles.append(line);
     }
+    const links = document.createElement("div");
+    links.className = "links";
+    for (const { label, icon: symbol, url } of creator.links) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.title = label;
+      link.setAttribute("aria-label", label);
+      if (!url.startsWith("mailto:")) {
+        link.target = "_blank";
+        link.rel = "noopener";
+      }
+      link.innerHTML = icon(symbol);
+      links.append(link);
+    }
+    signature.append(links);
+    // The same links open from the byline before the show.
+    for (const link of links.children) $("contact").append(link.cloneNode(true));
     signature.hidden = false;
   }
 
@@ -175,6 +205,7 @@ function createAbout() {
   };
 
   function update() {
+    if (introOpen && started) openIntro(false);
     if (host && video.hasAttribute("src")) syncVoice();
     else if (stadiumGain !== 1) levels(false, !running);
   }
@@ -204,10 +235,12 @@ function createAbout() {
       host.tile.append(layer);
       frame.style.opacity = 0;
       layer.hidden = false;
+      if (!started) openIntro(true);
       loadTake();
       levelsAt = performance.now();
     }
     button.setAttribute("aria-expanded", "true");
+    labelByline();
     fadeTo(1);
     update();
   }
@@ -215,7 +248,9 @@ function createAbout() {
   function close(immediate = false) {
     if (!host) return;
     button.setAttribute("aria-expanded", "false");
+    labelByline();
     function finish() {
+      openIntro(false);
       video.pause();
       video.hidden = layer.hidden = true;
       levels(false, !running);
@@ -233,10 +268,19 @@ function createAbout() {
 
   button.onclick = () => button.getAttribute("aria-expanded") === "true" ? close() : open();
   $("previewPersonal").onclick = open;
+  // Inside the show the byline puts the credits on the current camera.
+  $("byline").onclick = e => {
+    if (!started) return;
+    e.preventDefault();
+    button.click();
+  };
+  function labelByline() {
+    if (started) $("byline").setAttribute("aria-expanded", button.getAttribute("aria-expanded"));
+  }
   for (const event of ["pointerdown", "keydown"]) {
     layer.addEventListener(event, e => {
       if (e.target.closest("button,a")) e.stopPropagation();
     });
   }
-  return { update, setConcert, close };
+  return { update, setConcert, close, labelByline };
 }

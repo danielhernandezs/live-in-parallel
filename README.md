@@ -24,11 +24,13 @@ Opening `index.html` from Finder switches to the running server when available. 
 
 Put on headphones. On a phone, turn the screen sideways for a wider view.
 
-Choose a concert from the lineup. Parallel cues the selected cameras in silence and shows how many are ready. The song stays at **0:00** until you press play. Select **Play with sound** to start, even if some cameras are still loading. During playback, select the song title at the top to switch concerts.
+Choose a concert from the lineup. Parallel buffers the cameras in silence and shows the progress on the play button. The song stays at **0:00** until you select **Step inside**, which starts it with sound. You can select it while cameras are still loading. The concert begins as soon as camera 01 is ready and the rest join in sync. During playback, select the song title at the top to switch concerts.
 
 **Sphere** opens with the official broadcast (01) at Wembley, Thom and Jonny (02) in Bogotá or a close-up of Noel (04) in Cardiff. Tap the main view to pause or resume. Select another view to bring it to the center.
 
 ## About and Camera 12
+
+Before you step inside, select **By Daniel Hernandez** for LinkedIn, GitHub and email links. During playback it opens the same credits as **About**.
 
 Click **About** to fade Daniel Hernandez’s video and credits into the camera closest to the center of the screen. They travel with that camera as you orbit, pan, zoom or switch to Grid. Auto keeps its course. When the recording is unavailable, the credits appear over the original concert footage.
 
@@ -43,7 +45,7 @@ The personal video follows the concert’s play, pause and seek controls. Once i
 
 For a saved recording, use **Start Parallel.command** to serve video byte ranges so the browser can load the part you seek to. On a web host, keep the video on the same origin and enable byte ranges.
 
-[creator.js](creator.js) also holds the name and roles shown in **About**. Set `url` to link the name to a portfolio, or leave it blank to show the name as text.
+[creator.js](creator.js) also holds the name and roles shown in **About**. Set `url` to link the name to a portfolio, or leave it blank to show the name as text. The LinkedIn, GitHub and email icons come from `links`.
 
 ## Explore the Sphere
 
@@ -65,7 +67,7 @@ The tour spends about nine seconds on each view. During **My Hero** all eleven p
 
 **Grid** gives you access to YouTube controls and links. Sphere gestures are disabled in this view. Press **V** to return to the same framing or select the crosshair beside a recording to center it.
 
-In **Grid** and **Mix**, select the avatar or @handle to visit the channel. Select the original title to open the video on YouTube. The credit follows the recording currently on screen, including the opening and closing edits. If the avatar is unavailable, the channel’s initial appears instead. A local replacement shows its filename.
+In **Grid** and **Mix**, select the avatar, @handle or original title to open that video on YouTube in a new tab. The credit follows the recording currently on screen, including the opening and closing edits. If the avatar is unavailable, the channel’s initial appears instead. A local replacement shows its filename.
 
 **Sphere** fills the window behind the controls. During playback the controls and shading fade away after four seconds of inactivity. Move the pointer or tap to bring them back. Press **F** to toggle browser full screen.
 
@@ -114,7 +116,7 @@ Each file replaces that camera’s picture and sound for the session. Files stay
 
 ### How playback stays in sync
 
-When you start, resume or seek, Parallel prepares the cameras in silence for up to 5.5 seconds. In **Center** mode, once the videos start, it waits up to 1.6 more seconds for the audio tracks to come in together. A slower camera joins as soon as it catches up. The sync indicator shows how many cameras covering this part of the song match the shared clock, based on the playback times the players report.
+The first play starts with camera 01 and opens the **Center** mix within 0.4 seconds. When you resume or seek, Parallel prepares the cameras in silence for up to 5.5 seconds. In **Center** mode, once the videos start, it waits up to 1.6 more seconds for the audio tracks to come in together. A slower camera joins as soon as it catches up. The sync indicator shows how many cameras covering this part of the song match the shared clock, based on the playback times the players report.
 
 If camera 01 stalls during playback, the other synchronized microphones keep playing on the page’s clock. If none are active in the mix, the players wait up to three seconds before switching clocks. Camera 01 takes over again once it catches up. In **Music** mode, the audio stays silent until camera 01 returns. You can use **Solo** to listen to another camera in the meantime.
 

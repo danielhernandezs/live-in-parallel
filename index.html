@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Move through the crowd at a live concert. Watch the same song from different seats and hear the mix change as you turn.">
+  <meta name="description" content="One moment. Many points of view. One shared memory. Move between the people who filmed it and hear the sound change as you turn.">
   <meta name="theme-color" content="#07090b">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>My Hero · Foo Fighters in London — Parallel</title>
   <link rel="icon" href="parallel.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://i.ytimg.com">
   <link rel="preconnect" href="https://www.youtube.com">
-  <link rel="stylesheet" href="style.css?v=28">
-  <link rel="stylesheet" href="experience.css?v=7">
+  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="experience.css?v=23">
   <script src="sphere.js?v=32" defer></script>
   <script src="stereo.js?v=18" defer></script>
   <script src="local-player.js?v=12" defer></script>
   <script src="concerts.js?v=29" defer></script>
   <script src="credits.js?v=1" defer></script>
-  <script src="creator.js?v=2" defer></script>
-  <script src="about.js?v=6" defer></script>
-  <script src="app.js?v=36" defer></script>
+  <script src="creator.js?v=4" defer></script>
+  <script src="about.js?v=10" defer></script>
+  <script src="app.js?v=47" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -55,16 +55,22 @@
     <symbol id="sync" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-14-4L3 9m0-5v5h5m-4 5a8.2 8.2 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
     <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
     <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13M7.12 20.45H3.56V9h3.56zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2.5"/><path d="m2.5 6 9.5 7.5L21.5 6"/></symbol>
     <symbol id="rewind" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .6 6M4 4v6h6"/><path d="M14 9h-4v3h2a2 2 0 0 1 0 4h-2" stroke-width="1.35"/></symbol>
     <symbol id="forward" viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0-.6 6M20 4v6h-6"/><path d="M14 9h-4v3h2a2 2 0 0 1 0 4h-2" stroke-width="1.35"/></symbol>
   </svg>
   <main class="welcome">
     <div id="aura" aria-hidden="true"></div>
     <header>
-      <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 32"><path fill="currentColor" d="M0 30 11 2h6L6 30zm12 0L23 2h6L18 30zm12 0L35 2h6L30 30z"/></svg>Parallel</div>
+      <div class="masthead">
+        <div class="brand">Live In Parallel</div>
+        <button id="byline" popovertarget="contact"><strong>By Daniel Hernandez</strong><span>Creative, marketer, designer, musician</span></button>
+      </div>
       <div class="concert">
         <h1>
-          <button id="songToggle" popovertarget="songMenu" title="Switch song" aria-describedby="concertDetails">
+          <button id="songToggle" popovertarget="songMenu" title="Switch moment" aria-describedby="concertDetails">
             <span id="songArtist">Foo Fighters</span>
             <span id="songTitle">My Hero</span>
             <svg aria-hidden="true"><use href="#chevron"/></svg>
@@ -80,13 +86,16 @@
         <button id="mixToggle" aria-expanded="false" aria-controls="mix"><svg><use href="#wave"/></svg>Mix</button>
       </div>
     </header>
-    <nav id="songMenu" popover="auto" aria-label="Switch song"></nav>
-    <section id="arrival" aria-labelledby="welcomeTitle">
+    <nav id="contact" popover="auto" aria-label="Contact Daniel Hernandez"></nav>
+    <nav id="songMenu" popover="auto" aria-label="Switch moment"></nav>
+    <section id="arrival" aria-labelledby="siteTitle">
       <div id="headline">
-        <p id="welcomeArtist"></p>
-        <h2 id="welcomeTitle"></h2>
-        <p id="welcomeConcert"></p>
-        <button id="join" aria-describedby="playTips"><svg aria-hidden="true"><use href="#play"/></svg><span>Play with sound</span></button>
+        <h2 id="siteTitle">Live In Parallel</h2>
+        <div id="story">
+          <p id="views"><span>One moment.</span> <span>Many points of view.</span> <span>One shared memory.</span></p>
+          <p id="thanks"><span>They sacrificed the moment to hold up a phone for us.</span> <span>Let’s bring them back together.</span></p>
+        </div>
+        <button id="join" aria-describedby="playTips"><svg aria-hidden="true"><use href="#play"/></svg><span>Step inside</span></button>
         <div id="playTips">
           <span id="turnTip">
             <svg aria-hidden="true" viewBox="0 0 28 28"><g><rect x="8" y="4" width="12" height="20" rx="2.5"/><path d="M13 21h2"/></g>
@@ -97,11 +106,11 @@
         </div>
       </div>
       <span id="preload" role="status"></span>
-      <nav id="lineup" aria-label="Choose a concert"></nav>
+      <nav id="lineup" aria-label="Choose a moment"></nav>
     </section>
     <div id="theater">
-      <section id="stage" inert aria-label="Concert cameras" aria-describedby="hint">
-        <button id="tourPlay" aria-label="Play concert"><svg><use href="#play"/></svg></button>
+      <section id="stage" inert aria-label="Cameras" aria-describedby="hint">
+        <button id="tourPlay" aria-label="Play"><svg><use href="#play"/></svg></button>
       </section>
       <div id="guide">
         <div id="caption">
@@ -169,6 +178,7 @@
         <button data-mix="crowd" title="Camera 01 at 85% and camera 03 at 12%">Crowd</button>
         <button data-mix="custom" title="Restore your volume settings">My mix</button>
       </div>
+      <div class="mixBody">
       <section class="stereo" aria-label="Stereo">
         <div>
           <label for="width">Stereo width</label>
@@ -177,7 +187,7 @@
           <button id="stereoTest" title="Pause playback and hear a test tone at each camera">Test stereo</button>
         </div>
         <p class="listeningTip"><svg aria-hidden="true"><use href="#headphones"/></svg>Best with headphones</p>
-        <p id="stereoInfo">Test tones follow the cameras. For the concert, add matching local videos named <span id="fileRange">01–11</span>. YouTube supports volume only.</p>
+        <p id="stereoInfo">Test tones follow the cameras. To hear the recordings in stereo, add matching local videos named <span id="fileRange">01–11</span>. YouTube supports volume only.</p>
         <p id="localStereoInfo" hidden>Local audio follows each camera. Use the original, untrimmed recordings to keep the beat in sync.</p>
         <div>
           <input id="localFiles" type="file" accept="video/*" multiple hidden>
@@ -200,6 +210,7 @@
       </section>
       <div id="channels"></div>
       <p><span id="centerInfo">As you orbit, the center camera gets louder and the others fade into the background. </span>Camera 01 sets the timing. If the beat sounds late, tap +. Each step shifts playback by 5 ms.</p>
+      </div>
       <div class="mixFooter">
         <button id="mixPlay" aria-label="Play all"><svg><use href="#play"/></svg></button>
         <span id="count">11 cameras</span>
