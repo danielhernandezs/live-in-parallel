@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Move through the crowd at a live concert. Watch the same song from different seats and hear the mix change as you turn.">
+  <meta name="theme-color" content="#07090b">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>My Hero · Foo Fighters in London — Parallel</title>
+  <link rel="icon" href="parallel.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="experience.css?v=7">
+  <script src="sphere.js?v=32" defer></script>
+  <script src="stereo.js?v=18" defer></script>
+  <script src="local-player.js?v=12" defer></script>
+  <script src="concerts.js?v=29" defer></script>
+  <script src="credits.js?v=1" defer></script>
+  <script src="creator.js?v=2" defer></script>
+  <script src="about.js?v=6" defer></script>
+  <script src="app.js?v=36" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="headphones" viewBox="0 0 24 24">
+      <path d="M3 15v-3a9 9 0 0 1 18 0v3"/>
+      <rect x="3" y="12" width="5" height="9" rx="2"/>
+      <rect x="16" y="12" width="5" height="9" rx="2"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.5Q6 2.5 8 3.5L21 11Q22.5 12 21 13L8 20.5Q6 21.5 6 19.5Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" stroke-linecap="butt" d="M7 3v18M17 3v18"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M2 2h5v5H2zM9.5 2h5v5h-5zM17 2h5v5h-5zM2 9.5h5v5H2zM9.5 9.5h5v5h-5zM17 9.5h5v5h-5zM2 17h5v5H2zM9.5 17h5v5h-5zM17 17h5v5h-5z"/></symbol>
+    <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.7" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="orbit" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"/>
+      <ellipse cx="12" cy="12" rx="11.4" ry="4" transform="rotate(-28 12 12)"/>
+      <circle cx="21" cy="6" r="1.8" stroke="none" fill="currentColor"/>
+    </symbol>
+    <symbol id="infinity" viewBox="0 0 24 24">
+      <path d="M12 12C9.5 8.5 8.2 6.6 6 6.6a5.4 5.4 0 0 0 0 10.8c4.4 0 7.6-10.8 12-10.8a5.4 5.4 0 0 1 0 10.8c-2.2 0-3.5-1.9-6-5.4Z"/>
+    </symbol>
+    <symbol id="hand" viewBox="0 0 24 24"><path d="M6.9 12.8V6a1.55 1.55 0 0 1 3.1 0v4.2-6.5a1.6 1.6 0 0 1 3.2 0v6-4.9a1.6 1.6 0 0 1 3.2 0v6.1-3.5a1.6 1.6 0 0 1 3.2 0v7.3c0 4.9-2.4 7.3-6.6 7.3-3.6 0-5.1-1.7-6.9-4.2l-3.4-5.2c-1.2-2 1.1-3.3 2.5-1.9z"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="recenterIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/><circle cx="12" cy="12" r="1.5" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M5 3v8m0 4v6m7-18v3m0 4v11m7-18v10m0 4v4"/><circle cx="5" cy="13" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="15" r="2"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM17 10l5 5m0-5-5 5"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 0 0-14-4L3 9m0-5v5h5m-4 5a8.2 8.2 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="rewind" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .6 6M4 4v6h6"/><path d="M14 9h-4v3h2a2 2 0 0 1 0 4h-2" stroke-width="1.35"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0-.6 6M20 4v6h-6"/><path d="M14 9h-4v3h2a2 2 0 0 1 0 4h-2" stroke-width="1.35"/></symbol>
+  </svg>
+  <main class="welcome">
+    <div id="aura" aria-hidden="true"></div>
+    <header>
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 32"><path fill="currentColor" d="M0 30 11 2h6L6 30zm12 0L23 2h6L18 30zm12 0L35 2h6L30 30z"/></svg>Parallel</div>
+      <div class="concert">
+        <h1>
+          <button id="songToggle" popovertarget="songMenu" title="Switch song" aria-describedby="concertDetails">
+            <span id="songArtist">Foo Fighters</span>
+            <span id="songTitle">My Hero</span>
+            <svg aria-hidden="true"><use href="#chevron"/></svg>
+          </button>
+        </h1>
+        <p id="concertDetails"><span id="songVenue">Wembley Stadium</span><span id="songCity">London</span><i></i><span id="songDate">Sep 3, 2022</span></p>
+      </div>
+      <div class="tools">
+        <button id="aboutToggle" aria-controls="about" aria-expanded="false">About<svg aria-hidden="true"><use href="#close"/></svg></button>
+        <button id="mosaic" title="Grid with YouTube controls (V)" aria-label="Grid" aria-pressed="false">
+          <svg><use href="#grid"/></svg><span>Grid</span>
+        </button>
+        <button id="mixToggle" aria-expanded="false" aria-controls="mix"><svg><use href="#wave"/></svg>Mix</button>
+      </div>
+    </header>
+    <nav id="songMenu" popover="auto" aria-label="Switch song"></nav>
+    <section id="arrival" aria-labelledby="welcomeTitle">
+      <div id="headline">
+        <p id="welcomeArtist"></p>
+        <h2 id="welcomeTitle"></h2>
+        <p id="welcomeConcert"></p>
+        <button id="join" aria-describedby="playTips"><svg aria-hidden="true"><use href="#play"/></svg><span>Play with sound</span></button>
+        <div id="playTips">
+          <span id="turnTip">
+            <svg aria-hidden="true" viewBox="0 0 28 28"><g><rect x="8" y="4" width="12" height="20" rx="2.5"/><path d="M13 21h2"/></g>
+              <path d="M2 14a12 12 0 0 1 6-10.4M3.5 3.5 8 3l-.5 4.5M26 14a12 12 0 0 1-6 10.4m4.5.1-4.5.5.5-4.5"/>
+            </svg>Rotate your phone
+          </span>
+          <span><svg aria-hidden="true"><use href="#headphones"/></svg>Best with headphones</span>
+        </div>
+      </div>
+      <span id="preload" role="status"></span>
+      <nav id="lineup" aria-label="Choose a concert"></nav>
+    </section>
+    <div id="theater">
+      <section id="stage" inert aria-label="Concert cameras" aria-describedby="hint">
+        <button id="tourPlay" aria-label="Play concert"><svg><use href="#play"/></svg></button>
+      </section>
+      <div id="guide">
+        <div id="caption">
+          <svg id="centerSound" aria-hidden="true"><use href="#wave"/></svg>
+          <span id="currentCam" aria-live="polite"></span>
+          <button id="centerRetry" hidden>Retry</button>
+        </div>
+        <div id="cameraTools" role="group" aria-label="3D camera">
+          <button id="autoMode" aria-pressed="false" aria-label="Auto" title="Start automatic orbit (A)"><svg><use href="#infinity"/></svg><span>Auto</span></button>
+          <button id="orbitMode" title="Drag to rotate the sphere" aria-label="Orbit" aria-pressed="true"><svg><use href="#orbit"/></svg><span>Orbit</span></button>
+          <button id="panMode" title="Drag to pan, or hold Shift and drag in Orbit mode" aria-label="Pan" aria-pressed="false"><svg><use href="#hand"/></svg><span>Pan</span></button>
+          <i></i>
+          <button id="zoomOut" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+          <input id="zoom" aria-label="Camera zoom" title="Camera zoom" type="range" min="65" max="300" value="109" step="1">
+          <button id="zoomIn" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+          <button id="magnification" title="Fill screen with this camera">109%</button>
+          <i></i>
+          <button id="recenter" title="Recenter and reset zoom (0)" aria-label="Reset camera"><svg><use href="#recenterIcon"/></svg></button>
+        </div>
+        <span id="hint" hidden>Press A for Auto. Drag to take control. Scroll or pinch to zoom. Select the zoom percentage to fill the screen. Press 0 to reset.</span>
+      </div>
+    </div>
+    <div id="transport" role="group" aria-label="Playback">
+      <button id="toggle" aria-label="Play all" title="Play all (Space)"><svg><use href="#play"/></svg></button>
+      <button id="back" title="Back 5 seconds" aria-label="Back 5 seconds"><svg><use href="#rewind"/></svg></button>
+      <button id="next" title="Forward 5 seconds" aria-label="Forward 5 seconds"><svg><use href="#forward"/></svg></button>
+      <time id="elapsed">0:00</time>
+      <div class="scrub"><input id="position" type="range" min="0" step="0.1" max="282" value="0" aria-label="Track position"></div>
+      <time id="total">4:42</time>
+      <button id="silence" title="Mute mix (M)" aria-label="Mute mix"><svg><use href="#volume"/></svg></button>
+      <button id="align" title="Resync (R)" aria-label="Resync"><svg><use href="#sync"/></svg></button>
+      <button id="fullscreen" aria-label="Full screen" title="Full screen (F)"><svg><use href="#full"/></svg></button>
+    </div>
+    <div id="launch" hidden><span id="loading" role="status" hidden></span></div>
+    <p id="notice" role="status" hidden></p>
+    <div id="testBar" hidden>
+      <span id="testPosition"></span>
+      <button id="stopTest">Stop test</button>
+    </div>
+    <span id="syncStatus" title="Cameras in sync according to player times" hidden></span>
+    <dialog id="localStart" aria-labelledby="startTitle" aria-describedby="startHelp">
+      <h2 id="startTitle">Open Parallel on localhost</h2>
+      <p id="startHelp">YouTube needs a web address to play these cameras. In Finder, double-click <strong>Start Parallel.command</strong> in the same folder as this page.</p>
+      <p>Already running? Open <a id="serverLink" href="http://localhost:8240/">localhost:8240</a>.</p>
+      <button id="useLocal">Use local videos</button>
+    </dialog>
+    <section id="about" aria-label="About Parallel" hidden>
+      <div id="extraAngle">
+        <video id="personalVideo" hidden playsinline muted preload="metadata" aria-label="Camera 12 · Creator performance"></video>
+        <div class="cameraTitle"><svg aria-hidden="true"><use href="#wave"/></svg><span>Camera 12</span><span>Creator of Parallel</span></div>
+        <div id="signature" hidden></div>
+        <button id="voiceRetry" hidden>Enable camera 12</button>
+        <span id="angleStatus" role="status"></span>
+      </div>
+    </section>
+    <dialog id="mix" aria-labelledby="mixTitle">
+      <div class="mixHeader">
+        <h2 id="mixTitle">Mix</h2>
+        <button id="reset" title="Return to Center and clear manual adjustments">Reset</button>
+        <button id="closeMix" aria-label="Close mix" title="Close (Esc)" autofocus><svg><use href="#close"/></svg></button>
+      </div>
+      <div class="presets" role="group" aria-label="Audio presets">
+        <button data-mix="center" title="Center camera at 60% and the others at 25%">Center</button>
+        <button data-mix="music" title="Camera 01 only">Music</button>
+        <button data-mix="crowd" title="Camera 01 at 85% and camera 03 at 12%">Crowd</button>
+        <button data-mix="custom" title="Restore your volume settings">My mix</button>
+      </div>
+      <section class="stereo" aria-label="Stereo">
+        <div>
+          <label for="width">Stereo width</label>
+          <input id="width" type="range" min="0" max="100" value="85">
+          <output for="width" id="widthValue">85%</output>
+          <button id="stereoTest" title="Pause playback and hear a test tone at each camera">Test stereo</button>
+        </div>
+        <p class="listeningTip"><svg aria-hidden="true"><use href="#headphones"/></svg>Best with headphones</p>
+        <p id="stereoInfo">Test tones follow the cameras. For the concert, add matching local videos named <span id="fileRange">01–11</span>. YouTube supports volume only.</p>
+        <p id="localStereoInfo" hidden>Local audio follows each camera. Use the original, untrimmed recordings to keep the beat in sync.</p>
+        <div>
+          <input id="localFiles" type="file" accept="video/*" multiple hidden>
+          <button id="addFiles">Add videos</button>
+          <span id="fileStatus" role="status">Files stay on this device.</span>
+          <button id="restore" hidden>Restore YouTube</button>
+        </div>
+      </section>
+      <section class="creatorTools" id="personalTools" hidden>
+        <strong>Camera 12</strong>
+        <input id="personalFile" type="file" accept="video/*" hidden>
+        <button id="browsePersonal">Try a video</button>
+        <button id="clearPersonal" hidden>Clear</button>
+        <button id="previewPersonal">Open About</button>
+        <p id="personalInfo">Preview your own performance in About. This file stays on your device.</p>
+        <div id="offsetTools" hidden>
+          <label for="personalOffset">Video time at song start</label>
+          <input id="personalOffset" type="number" step="0.01" value="0"> s
+        </div>
+      </section>
+      <div id="channels"></div>
+      <p><span id="centerInfo">As you orbit, the center camera gets louder and the others fade into the background. </span>Camera 01 sets the timing. If the beat sounds late, tap +. Each step shifts playback by 5 ms.</p>
+      <div class="mixFooter">
+        <button id="mixPlay" aria-label="Play all"><svg><use href="#play"/></svg></button>
+        <span id="count">11 cameras</span>
+        <button id="doneMix">Done</button>
+      </div>
+    </dialog>
+    <noscript>Enable JavaScript to play the cameras.</noscript>
+  </main>
+</body>
+</html>

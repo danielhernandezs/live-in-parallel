@@ -1,0 +1,562 @@
+:root {
+  color-scheme: dark;
+  --ink: #f7f8f9;
+  --sub: #a2a9b0;
+  --line: rgb(210 225 240 / 13%);
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --edge: clamp(20px, 3.4vw, 80px);
+  --ease: cubic-bezier(.22,.75,.2,1);
+  font: 14px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: #030406;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+button, a, input { -webkit-tap-highlight-color: transparent }
+button, a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  color: inherit; background: none; border: 0; padding: 0; text-decoration: none;
+  font: inherit; font-weight: 500; cursor: pointer;
+  transition: color .2s, background-color .2s, opacity .2s;
+}
+button:hover, a:hover { color: white }
+:focus-visible { outline: 2px solid white; outline-offset: 3px }
+button:disabled { opacity: .4; cursor: progress }
+button svg, a svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+}
+[hidden] { display: none !important }
+.symbols { position: absolute; width: 0; height: 0 }
+main {
+  --rim: clamp(52px, 6.6dvh, 74px);
+  --guide-height: clamp(40px, 5dvh, 52px);
+  --inset: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right));
+  --bottom: env(safe-area-inset-bottom, 0px);
+  min-height: 100vh; min-height: 100dvh;
+  padding: env(safe-area-inset-top) 0 var(--bottom);
+  display: flex; flex-direction: column; position: relative;
+  isolation: isolate; overflow: clip;
+}
+#aura {
+  position: absolute; z-index: -2; inset: 10% -8% 15%;
+  background-size: cover; background-position: center;
+  opacity: .18; filter: blur(80px) saturate(1.8) brightness(.62);
+  transition: background-image .65s, opacity .6s; pointer-events: none;
+}
+main::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(#030406 0, #03040618 33%, #03040618 61%, #030406 100%);
+}
+header, .brand, .tools, #transport, .bar, .channel, .mixHeader, .mixFooter, .presets {
+  display: flex; align-items: center;
+}
+header, #transport { height: var(--rim); flex: none; padding: 0 var(--inset); position: relative; z-index: 3 }
+header { justify-content: space-between }
+.brand { font-size: 21px; letter-spacing: -1.05px; font-weight: 620; gap: 9px }
+.brand svg { width: 33px; height: 27px }
+.concert {
+  position: absolute; left: 50%; transform: translateX(-50%); text-align: center;
+  white-space: nowrap; text-shadow: 0 1px 5px #0009;
+}
+.concert p {
+  display: flex; align-items: center; justify-content: center;
+  color: #b6bdc3; font-size: 13px; font-weight: 400; letter-spacing: .05px;
+  margin-top: 4px;
+}
+#songVenue::after { content: "·"; margin: 0 7px }
+.concert p i { width: 3px; height: 3px; margin: 0 12px; border-radius: 50%; background: #73777e }
+h1 { font-weight: 500; font-size: 16px; line-height: 1.2 }
+#songToggle { gap: 7px; vertical-align: top; letter-spacing: -.35px; text-shadow: inherit }
+#songArtist { font-weight: 400; color: #c2c9cf }
+#songArtist::after { content: "/"; margin-left: 7px; color: #858c94 }
+#songToggle svg { width: 16px; height: 16px; stroke-width: 2; transition: transform .2s }
+#songToggle::after {
+  content: ""; position: absolute; inset: -6px -12px; border-radius: 12px;
+  transition: background-color .2s;
+}
+#songToggle:hover::after, main:has(#songMenu:popover-open) #songToggle::after { background: #ffffff0e }
+main:has(#songMenu:popover-open) #songToggle svg { transform: rotate(180deg) }
+#songMenu {
+  position: fixed; inset: calc(var(--rim) + env(safe-area-inset-top) + 5px) 0 auto; margin: 0 auto;
+  width: min(454px, 94vw); padding: 7px; border: 1px solid var(--line); border-radius: 17px;
+  color: #c3cbd1; background: #0c0f13f5; backdrop-filter: blur(18px);
+  box-shadow: 0 15px 55px #0009;
+}
+#songMenu:popover-open { animation: reveal-songs .2s var(--ease) }
+@keyframes reveal-songs { from { opacity: 0; transform: translateY(-6px) } }
+#songMenu a {
+  display: grid; grid-template-columns: auto 1fr 17px; gap: 13px;
+  padding: 11px; border-radius: 11px; font-size: 14px; font-weight: 400;
+}
+#songMenu a:focus-visible { outline-offset: -2px }
+#songMenu a[aria-current="page"] { background-color: #ffffff0d }
+#songMenu a:hover { background-color: #ffffff17 }
+#songMenu img { object-fit: cover; border-radius: 6px; background: #020405 }
+#songMenu strong { font-weight: 550; color: white }
+#songMenu small { display: block; font-size: 12px; margin-top: 5px; color: #a7afb7 }
+#songMenu svg { visibility: hidden; width: 17px; height: 17px; stroke-width: 2; color: white }
+#songMenu [aria-current="page"] svg { visibility: visible }
+@media (max-width: 480px) {
+  #songMenu a { gap: 10px; padding: 10px 9px; font-size: 13px }
+  #songMenu img { width: 64px; height: 40px }
+  #songMenu small span { display: none }
+}
+.tools { gap: clamp(16px, 2.2vw, 36px); color: #d3d8db }
+.tools button { height: 38px; font-size: 13px; letter-spacing: -.12px }
+.tools svg { width: 16px; height: 16px }
+#mixToggle { color: var(--ink); padding: 0 17px; border: 1px solid #ffffff36; border-radius: 24px }
+#mixToggle:hover { background: #ffffff0e }
+#mixToggle svg { height: 19px; width: 19px }
+
+#theater {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+}
+#stage { position: relative; isolation: isolate }
+/* Keep one uninterrupted picture under both rows of controls. The scrim
+   fades with the controls, never with the video or its surrounding glow. */
+main:not(.overview) #theater { justify-content: flex-end }
+main:not(.overview) #stage {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: grab; overflow: clip;
+}
+main:not(.overview) #theater::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to bottom, #020305ec, #020305bf 26%, #02030560 58%, #02030510 86%, transparent)
+      top / 100% calc(var(--rim) * 2.35) no-repeat,
+    linear-gradient(to top, #020305ed, #020305d2 24%, #020305ae 43%, #0203054f 65%, #02030510 87%, transparent)
+      bottom / 100% calc((var(--rim) + var(--guide-height)) * 2) no-repeat;
+  transition: opacity .24s;
+}
+.view { position: relative; width: 100%; height: 100%; background: #010203 }
+.view .preroll { opacity: 0; pointer-events: none }
+.view iframe, .view video, .poster, .poster img {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  display: block; background: #060709;
+}
+.poster { overflow: hidden }
+.poster:focus-visible { outline-offset: -3px }
+.poster img, img.poster { object-fit: cover }
+main:not(.overview) .cam {
+  position: absolute; left: 50%; top: 50%; width: var(--native); aspect-ratio: 16/9;
+  margin: calc(var(--native) * -.28125) 0 0 calc(var(--native) * -.5);
+  cursor: pointer; transform-origin: center; will-change: transform;
+  -webkit-mask-image: var(--overlap, none);
+  mask-image: var(--overlap, none);
+  border-radius: 5px; box-shadow: 0 0 0 1px #0007, 0 12px 30px -8px #000b;
+}
+main:not(.overview) .cam .view {
+  overflow: hidden; border-radius: inherit; pointer-events: none; transition: filter .23s;
+}
+/* Swap the native 16:9 dimensions before rotating a sideways upload.
+   Grid keeps the original orientation for YouTube's interactive controls. */
+main:not(.overview) .sideways .view :is(iframe, video, img) {
+  inset: 50% auto auto 50%;
+  width: 56.25%; height: calc(100% * 16 / 9);
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+/* Frame the stage in the vertical opening shot. Leave the incoming
+   landscape player at its normal size while the two overlap. */
+main:not(.overview) .portrait .view > iframe {
+  height: calc(100% * 16 / 9 * 16 / 9);
+  top: 50%; transform: translateY(-50%);
+}
+main:not(.overview) .cam:not(.main) .view { filter: saturate(.85) brightness(.86) }
+main:not(.overview) .cam:not(.main):is(:hover,:focus-visible) .view { filter: none }
+main:not(.overview) .cam:not(.main) .poster::before {
+  content: attr(data-number); position: absolute; bottom: var(--label-edge, 7%); left: 6%; z-index: 2;
+  color: #fbfdff; text-shadow: 0 1px 5px black, 0 0 12px black; font: 500 var(--label) var(--mono);
+}
+main:not(.overview) .cam.above:not(.main) .poster::before { top: var(--label-edge, 7%); bottom: auto }
+main:not(.overview) .cam.right:not(.main) .poster::before { right: 6%; left: auto }
+main:not(.overview) #stage.panning .cam { cursor: move }
+main:not(.overview) #stage.turning, main:not(.overview) #stage.turning .cam { cursor: grabbing }
+main:not(.overview) .cam:first-of-type:not(.main) img { filter: brightness(.83) saturate(.45) }
+main:not(.overview) .cam:first-of-type:not(.main) .poster::after {
+  content: ""; position: absolute; inset: 0; background: #6094a8; mix-blend-mode: multiply;
+}
+.cover, .start, #tourPlay { display: none }
+main:not(.overview) .main .poster::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, #02050aaf, transparent 47%), radial-gradient(ellipse at bottom left, #000a, transparent 40%);
+}
+main:not(.overview) .main .cover {
+  display: flex; flex-direction: column; position: absolute; z-index: 1;
+  bottom: 8.2%; left: 4.9%; align-items: flex-start;
+  font-size: calc(var(--native) * .11); line-height: .96; font-weight: 500;
+  color: white; letter-spacing: -.046em; text-shadow: 0 2px 14px #0003;
+}
+.cover span {
+  margin: 0 0 .65em .28em; font-size: calc(var(--native) * .022);
+  text-transform: uppercase; font-weight: 550; letter-spacing: .28em;
+}
+.main .start {
+  display: flex; align-items: center; justify-content: center; z-index: 1;
+  width: calc(var(--native) * .112); aspect-ratio: 1;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border: 1px solid #fffa; border-radius: 50%; backdrop-filter: blur(12px);
+  background: #070c124f; color: white; transition: color .25s, background .25s, scale .3s;
+  transform-origin: 0 0;
+}
+.start svg { width: 33%; height: 33% }
+.cam:hover .start { background: white; color: #0b1014; scale: 1.05 }
+/* Keep the play target still when the posters are moving or cropped. */
+main:not(.overview) #stage.auto .cam .view { transition: filter 1s ease }
+main:not(.started) #stage:is(.auto,.closeUp) .cam .poster :is(.cover,.start),
+main:not(.started) #stage.auto .cam .poster::before,
+main:not(.started) #stage.auto .cam .poster::after { display: none }
+main:not(.started) #stage.auto .cam:first-of-type img { filter: brightness(.83) saturate(.45) }
+main:not(.started) #stage.auto .cam:first-of-type .poster::after {
+  display: block; content: ""; position: absolute; inset: 0; background: #6094a8; mix-blend-mode: multiply;
+}
+main:not(.started,.overview) #stage:is(.auto,.closeUp) #tourPlay {
+  display: flex; position: absolute; left: 50%; top: 50%; z-index: 110;
+  transform: translate(-50%,-50%); width: clamp(48px, 5vw, 78px); aspect-ratio: 1;
+  border-radius: 50%; border: 1px solid #fffb; background: #070c1255;
+  backdrop-filter: blur(14px); box-shadow: 0 5px 28px #03040638;
+}
+main:not(.started) #stage:is(.auto,.closeUp) #tourPlay:hover { color: #07090b; background: white }
+#tourPlay svg { width: 34%; height: 34% }
+.bar {
+  gap: 8px; height: 36px; color: #a9b3ba; font-size: 12px; transition: opacity .22s;
+}
+.index { font: 11px var(--mono); color: #a7aeb6 }
+.bar .choose, .bar .sound { width: 28px; height: 32px; color: #a5abb3; flex: none }
+.bar svg { width: 16px; height: 16px }
+.bar button:hover, .bar a:hover, .bar .audible, .channel .audible, .main .index { color: white }
+.state, .retry { font-size: 11px; white-space: nowrap }
+.retry { color: white; text-decoration: underline }
+main:not(.overview) .bar { display: none }
+#guide, #caption, #cameraTools { display: flex; align-items: center }
+#guide {
+  width: 100%; padding: 0 var(--inset); position: relative; z-index: 2;
+  height: var(--guide-height); flex: none; font-size: 12px; color: #d2d8dc; justify-content: center;
+  pointer-events: none;
+}
+#cameraTools, #centerRetry { pointer-events: auto }
+#caption { position: absolute; left: var(--inset); max-width: calc(46% - 268px); gap: 9px }
+#currentCam { white-space: pre; overflow: hidden; text-overflow: ellipsis }
+#centerSound {
+  width: 16px; height: 15px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round;
+}
+#cameraTools { gap: 3px; color: #c3c9cf; user-select: none; -webkit-user-select: none }
+#cameraTools i { height: 14px; width: 1px; margin: 0 7px; background: #ffffff30 }
+#cameraTools button { min-width: 32px; height: 32px; gap: 7px; border-radius: 17px }
+#cameraTools button[aria-pressed] { padding: 0 12px }
+#cameraTools button:hover { background: #ffffff16 }
+#cameraTools button[aria-pressed=true] { background: #ffffff20; color: white }
+#cameraTools #autoMode[aria-pressed=true] { color: #07090b; background: #f0f3f6 }
+#cameraTools #autoMode svg { width: 20px }
+#cameraTools button:disabled { opacity: .32; cursor: default }
+#cameraTools svg { width: 18px; height: 18px }
+#cameraTools #recenter svg, #cameraTools #orbitMode svg { width: 19px; height: 19px }
+#cameraTools #zoom { width: clamp(68px, 7.7vw, 122px); margin: 0 1px }
+#magnification { text-align: center; min-width: 4ch; margin: 0 4px; font: 12px var(--mono); color: #dce0e3 }
+#centerRetry { text-decoration: underline }
+.overview #guide { display: none }
+.overview .cam { transform: none !important; opacity: 1 !important; z-index: auto !important; pointer-events: auto !important }
+
+#transport { gap: 8px; color: #c5cacf }
+#transport button, #closeMix, #mixPlay {
+  width: 36px; height: 36px; flex: none; border-radius: 50%;
+}
+#transport button:hover, #closeMix:hover, #mixPlay:hover, .channel button:hover { background: #ffffff14 }
+#transport #toggle { color: white; margin-left: -7px }
+#toggle svg { width: 23px; height: 23px }
+#transport #fullscreen { margin-right: -7px }
+time { margin: 0 8px; font: 12px var(--mono); font-variant-numeric: tabular-nums }
+#total { color: var(--sub) }
+.scrub { flex: 1; display: flex; align-items: center }
+input[type=range] {
+  height: 30px; margin: 0; min-width: 0; width: 100%; cursor: pointer; appearance: none;
+  background: linear-gradient(to right, #f9fbfc var(--fill,0%), #ffffff3d var(--fill,0%)) center / 100% 3px no-repeat;
+}
+input::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; border-radius: 100%; background: white }
+input::-moz-range-thumb { background: white; width: 11px; height: 11px; border-radius: 100%; border: none }
+#notice, #syncStatus {
+  position: absolute; z-index: 4; text-align: center; pointer-events: none;
+  color: #c7cdd2; font-size: 12px;
+}
+#notice { bottom: calc(var(--bottom) + var(--rim) + var(--guide-height)); background: #181b20; width: fit-content; max-width: 92%; padding: 12px 16px; border-radius: 8px; align-self: center }
+#syncStatus { right: var(--inset); bottom: calc(var(--bottom) + var(--rim) + var(--guide-height) / 2); transform: translateY(50%); font: 10px var(--mono); color: var(--sub) }
+#syncStatus.pending { color: #e0e5ec }
+#launch {
+  position: absolute; z-index: 4; bottom: calc(var(--bottom) + var(--rim) + var(--guide-height) + clamp(8px, 2.5dvh, 30px));
+  align-self: center; display: flex; gap: 10px; align-items: center; white-space: nowrap;
+}
+.overview #launch { position: fixed; bottom: calc(var(--bottom) + var(--rim) + 20px) }
+#loading {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 0 18px; min-height: 40px; border-radius: 24px;
+  box-shadow: 0 5px 28px #0006; font-size: 13px;
+}
+#loading {
+  background: #07090cd9; border: 1px solid #ffffff29; backdrop-filter: blur(14px);
+  color: #e8ecef; font-variant-numeric: tabular-nums;
+}
+#loading::before {
+  content: ""; width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid #ffffff40; border-top-color: white; animation: spin .82s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+main:has(#notice:not([hidden])) #launch { bottom: calc(var(--bottom) + var(--rim) + var(--guide-height) + 58px) }
+#playTips span, #mix .listeningTip {
+  display: flex; align-items: center; gap: 8px; color: #e4e7eb; font-size: 12px;
+}
+#playTips svg, #mix .listeningTip svg {
+  width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+#testBar {
+  position: absolute; z-index: 4; bottom: calc(var(--bottom) + var(--rim) + var(--guide-height) + 12px);
+  align-self: center; display: flex; align-items: center; gap: 15px;
+  border-radius: 24px; background: #080a0eee; padding: 4px 5px 4px 17px;
+  border: 1px solid var(--line); box-shadow: 0 5px 24px #0006;
+}
+#testPosition { min-width: 18ch; font: 11px var(--mono) }
+#stopTest, .stereo button { white-space: nowrap; font-size: 12px; padding: 0 12px; height: 30px; border-radius: 20px }
+#stopTest, #stereoTest { color: #0e1115; background: var(--ink) }
+main:not(.overview) .cam.listening {
+  outline: 3px solid #fff; outline-offset: 3px;
+  box-shadow: 0 0 40px #baddff65;
+}
+
+/* Grid keeps the native player controls accessible. */
+.overview #theater { padding: 8px var(--edge) }
+.overview .start { display: none }
+.overview #stage {
+  width: min(100%, max(1100px, (100dvh - var(--rim) * 2 - 141px) * 16 / 9));
+  height: auto; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px 16px;
+}
+.overview .cam { position: relative; inset: auto; width: 100%; min-width: 0 }
+@media (min-width: 961px) {
+  .overview #stage:has(.cam:nth-of-type(11)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .overview #stage:has(.cam:nth-of-type(11)) .cam { grid-column: span 2 }
+  .overview #stage:has(.cam:nth-of-type(11)) .cam:nth-of-type(10) { grid-column: 2 / span 2 }
+}
+.overview .view { aspect-ratio: 16/9; height: auto; min-height: 200px }
+.overview .bar { height: 50px; gap: 6px; padding: 0 2px }
+.overview .main .choose { color: white }
+.overview .main .index { display: inline-flex; gap: 5px; align-items: center }
+.overview .main .index::before { content: ""; width: 5px; height: 5px; background: white; border-radius: 100% }
+.overview #transport { position: sticky; bottom: 0; background: rgb(6 7 9 / 94%); height: 66px }
+.overview #syncStatus { display: none }
+
+/* Original YouTube attribution, shared only by Grid and Mix. */
+.source {
+  --avatar: 30px;
+  flex: 1; min-width: 0; position: relative; padding-left: calc(var(--avatar) + 9px); margin-left: 4px;
+}
+.byline { display: flex; align-items: center; gap: 7px; min-height: 18px }
+.owner { min-width: 0; color: #e8edf0; font-size: 13px; line-height: 18px }
+.owner strong { font-weight: 520 }
+.owner strong, .original span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.owner:not([href]) { cursor: default }
+.avatar {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: var(--avatar); height: var(--avatar); overflow: hidden; border-radius: 50%;
+  display: grid; place-items: center; background: #262b32; color: #dce3eb; font-size: 12px;
+}
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0 }
+.avatar img.loaded { opacity: 1 }
+.owner[href]:is(:hover,:focus-visible) .avatar { box-shadow: 0 0 0 1.5px #edf3fb }
+.original {
+  display: flex; justify-content: flex-start; gap: 4px; width: fit-content; max-width: 100%;
+  font-size: 11px; line-height: 16px; font-weight: 400; color: #a3adb6;
+}
+.source .original svg { flex: none; width: 12px; height: 12px }
+.source a[href]:hover { color: white; text-decoration: underline; text-underline-offset: 3px }
+.channel small { flex: none; font: 10px/1.5 var(--mono); color: #aab1b9; white-space: nowrap }
+
+/* Sound desk */
+dialog { color: var(--ink) }
+dialog::backdrop { background: #0305097a; backdrop-filter: blur(5px) }
+#localStart {
+  width: min(400px, 92vw); border: 1px solid var(--line); border-radius: 18px;
+  background: #0e1115; padding: 26px;
+}
+#localStart p { line-height: 1.55; color: #bbc3cc; margin-top: 14px }
+#localStart strong, #serverLink { font-weight: 500; color: var(--ink) }
+#serverLink { text-decoration: underline; text-underline-offset: 3px }
+#useLocal { margin-top: 20px; padding: 10px 18px; border-radius: 24px; background: #eff1f2; color: #0e1114 }
+#mix {
+  position: fixed; margin: 0 0 0 auto; background: #0e1115;
+  height: 100dvh; max-height: none; width: min(100%, 604px); max-width: 100%;
+  padding: env(safe-area-inset-top) max(env(safe-area-inset-right), clamp(18px, 3vw, 32px)) 0 clamp(18px, 3vw, 32px);
+  border: 0; border-left: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+#mix[open] { display: flex; flex-direction: column; animation: slide-in .3s var(--ease) }
+@keyframes slide-in { from { transform: translateX(8%); opacity: .3 } }
+body:has(#mix[open]) { overflow: hidden }
+.mixHeader, .mixFooter { gap: 14px; flex-shrink: 0 }
+.mixHeader { min-height: 78px }
+h2 { font-size: 24px; font-weight: 500; letter-spacing: -.8px }
+#reset { margin-left: auto; color: #bbc0c5; font-size: 12px; height: 40px }
+#reset:hover { color: white }
+#closeMix { margin-right: -8px }
+.presets { gap: 4px; padding: 4px; flex-shrink: 0; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 28px }
+.presets button { height: 34px; flex: 1; color: #bdc4cb; border-radius: 20px; font-size: 13px; white-space: nowrap }
+.presets button:hover { color: white }
+.presets button[aria-pressed=true], #doneMix { background: #eff1f2; color: #0e1114 }
+.channel { gap: 6px; min-height: clamp(49px,6.8dvh,78px); border-bottom: 1px solid var(--line); padding: 7px 0 }
+.channel .index { color: #9098a0 }
+.channel .owner strong { white-space: normal; overflow-wrap: anywhere }
+.channel button { flex-shrink: 0; width: 26px; height: 30px; font-size: 16px; border-radius: 7px }
+.channel button.sound { color: #8c949b }
+.channel button.solo { color: #c8d0d6; font-weight: 500; font-size: 11px; width: 34px }
+.channel button.solo[aria-pressed=true] { background: white; color: #101315 }
+.channel input { width: 17%; flex-shrink: 0 }
+.channel output { font: 11px var(--mono); white-space: nowrap }
+.channel svg { width: 16px; height: 16px }
+.channel output.trim { min-width: 44px; text-align: center }
+.adjustment {
+  display: grid; grid-template-columns: 26px 44px 26px; align-items: center;
+  flex: none; column-gap: 6px; text-align: center;
+}
+.adjustment .timing { grid-column: 1 / -1; margin-top: -4px; pointer-events: none }
+.adjustment .timing:empty { display: none }
+.channel .level { min-width: 22px; text-align: right; color: #b8bfc6 }
+#mix p { padding: 18px 0; line-height: 1.5; font-size: 12px; color: var(--sub) }
+.stereo { padding: 4px 0 16px; border-bottom: 1px solid var(--line) }
+.stereo > div { display: flex; align-items: center; gap: 12px }
+.stereo label { white-space: nowrap; font-size: 13px }
+.stereo output { text-align: right; min-width: 4ch; font: 11px var(--mono) }
+.stereo button:hover, #stopTest:hover { opacity: .8 }
+#mix #stereoInfo, #mix #localStereoInfo { padding: 8px 0 10px }
+#mix .listeningTip { padding: 14px 0 0 }
+#addFiles { border: 1px solid #ffffff38 }
+#fileStatus { font-size: 12px; color: #b7c1cc }
+#restore { margin-left: auto; padding: 0; text-decoration: underline; text-underline-offset: 3px }
+.source .local { color: #dae4ef }
+.mixFooter {
+  margin-top: auto; min-height: 72px; padding: 8px 0 max(env(safe-area-inset-bottom), 8px);
+  background: #0e1115; font-size: 12px; color: #c2c9d0; position: sticky; bottom: 0;
+}
+#mixPlay { border: 1px solid var(--line); color: white }
+#mixPlay svg { width: 16px; height: 16px }
+#doneMix { height: 34px; border-radius: 24px; padding: 0 24px; margin-left: auto }
+
+@media (max-width: 1100px) {
+  #transport { gap: 4px }
+}
+@media (max-width: 960px) {
+  #cameraTools button:not(#autoMode) span { display: none }
+  #cameraTools button[aria-pressed] { padding: 0 8px }
+  #caption { max-width: calc(46% - 194px) }
+  .overview #stage { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .overview .cam.main { grid-column: 1 / -1; grid-row: 1 }
+  .overview .bar { gap: 5px }
+  .tools { gap: 16px }
+  .tools button { font-size: 12px }
+}
+@media (max-width: 760px) {
+  #guide { justify-content: space-between; gap: 8px }
+  #caption { position: static; min-width: 0; max-width: none; gap: 5px }
+  #cameraTools { flex: none; gap: 0 }
+  #cameraTools i { margin: 0 4px }
+  #syncStatus { display: none }
+  .tools span { display: none }
+  #mosaic { width: 34px }
+  #mosaic svg { width: 17px; height: 17px }
+  .tools { gap: 8px }
+  #mixToggle { height: 34px; padding: 0 12px }
+  .brand { font-size: 19px; gap: 6px }
+  .brand svg { width: 28px }
+  #transport { gap: 2px }
+  time { margin: 0 5px }
+}
+@media (max-width: 550px) {
+  #cameraTools #autoMode svg { display: none }
+  #cameraTools #autoMode { padding: 0 8px }
+  #cameraTools #zoom { display: none }
+  #cameraTools button[aria-pressed] { padding: 0 6px }
+  #cameraTools #zoomIn { order: 1 }
+  #cameraTools i:last-of-type, #cameraTools #recenter { order: 2 }
+  #cameraTools i { margin: 0 2px }
+  #magnification { font-size: 10px; margin: 0 }
+}
+@media (min-width: 546px) and (max-width: 635px) {
+  #songVenue { display: none }
+}
+@media (max-width: 545px) and (orientation: portrait) {
+  main { --rim: 80px; --guide-height: 40px; --edge: 14px }
+  header { height: 62px }
+  .concert { top: calc(100% - 4px) }
+  .concert p { font-size: 12px }
+  .concert h1 { font-size: 15px }
+  #songMenu { top: calc(106px + env(safe-area-inset-top)) }
+  .tools span { display: inline }
+  #mosaic { width: auto }
+  .tools { gap: 14px }
+  .tools button { gap: 6px }
+  .tools svg { width: 14px; height: 14px }
+  #guide { font-size: 11px; padding-right: 8px }
+  main:not(.overview) .main .start { width: calc(var(--native) * .15) }
+  main:not(.overview) .main .cover { font-size: calc(var(--native) * .14) }
+  main:not(.overview) .cam:not(.main) .poster::before { left: 16% }
+  main:not(.overview) .cam.right:not(.main) .poster::before { left: auto; right: 16% }
+  .cover span { font-size: calc(var(--native) * .03) }
+  #transport, .overview #transport {
+    height: auto; min-height: 88px; padding: 0 var(--edge) 12px;
+    flex-wrap: wrap; justify-content: space-between; row-gap: 2px;
+  }
+  .scrub { order: -1; flex-basis: 100% }
+  time { font-size: 11px; margin: 0 }
+  #total::before { content: "/ " }
+  #syncStatus { display: none }
+  #notice { bottom: calc(128px + var(--bottom)) }
+  .overview #theater { padding: 48px 12px 18px }
+  .overview #stage { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 550px) {
+  .channel { flex-wrap: wrap; row-gap: 4px; padding: 10px 0 6px }
+  .channel .source { flex-basis: calc(100% - 28px) }
+  .channel input { flex-grow: 1; width: 18% }
+}
+@media (max-width: 480px) {
+  .stereo > div { gap: 7px }
+  .stereo button { padding: 0 9px; font-size: 11px }
+  #fileStatus { font-size: 11px }
+  .mixHeader { min-height: 60px }
+  .presets { margin-bottom: 8px }
+  .presets button { font-size: 12px }
+}
+@media (max-width: 370px) {
+  #centerSound { display: none }
+  .presets button { font-size: 11px }
+  .tools span { display: none }
+  #transport button { width: 30px }
+  .channel { column-gap: 3px }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  main { --rim: 42px; --guide-height: 34px }
+  .concert p, #syncStatus { display: none }
+  h1 { font-size: 13px }
+  #mixToggle { height: 32px }
+  .tools span { display: none }
+  #mosaic { width: 32px }
+}
+@media (max-width: 475px) and (orientation: landscape) {
+  .brand { font-size: 0; gap: 0 }
+  #songArtist { display: none }
+}
+@media (orientation: landscape) {
+  html:fullscreen main:not(.overview) { --rim: clamp(42px,5.5dvh,68px); --guide-height: clamp(34px,4.8dvh,48px) }
+  html:fullscreen .concert p, html:fullscreen #syncStatus:not(.pending) { display: none }
+}
+header, #transport, #guide, #syncStatus { transition: opacity .22s }
+main.quiet:not(.overview):not(:has(#songMenu:popover-open)) :is(#cameraTools, #centerRetry) { pointer-events: none }
+main.quiet:not(.overview):not(:has(#songMenu:popover-open)) :is(header, #transport, #guide, #syncStatus),
+main.quiet:not(.overview):not(:has(#songMenu:popover-open)) #theater::after {
+  pointer-events: none; opacity: 0; transition-duration: 1.1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
